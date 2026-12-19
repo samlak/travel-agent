@@ -40,7 +40,7 @@ export default defineTool({
     const res = await runExaSearch({
       query,
       objective: `Find official visa eligibility, fees, validity periods, processing times, and required documents for ${input.passportCountry} citizens traveling to ${input.destination}.`,
-      numResults: 6,
+      numResults: 3,
     });
 
     return {
@@ -49,7 +49,7 @@ export default defineTool({
       purpose: input.purpose,
       requestedDuration: input.requestedDuration ?? "standard short/medium stay",
       sources: res.sources,
-      groundingSummary: res.groundingSummary,
+      
       cached: res.cached,
     };
   },

@@ -28,14 +28,14 @@ export default defineTool({
     const res = await runExaSearch({
       query,
       objective: `Find up-to-date rules for opening bank/fintech accounts, getting mobile SIM/eSIM, and essential newcomer setup steps in ${input.destination}.`,
-      numResults: 5,
+      numResults: 3,
     });
 
     return {
       destination: input.destination,
       stayType: input.stayType,
       sources: res.sources,
-      groundingSummary: res.groundingSummary,
+      
       cached: res.cached,
     };
   },

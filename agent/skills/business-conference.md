@@ -13,7 +13,7 @@ When the traveler is attending a conference, summit, client meetings, or short w
    - Accommodation & workspace needs (hotel with desk/quiet Wi-Fi, coworking, meeting spots)
    - Budget / per-diem tier
 
-2. **Sequential Research Sequence**:
+2. **Sequential Research Sequence** — only run when the user asks to check, find, or research:
    - `update_trip_profile` (`purpose: "business_conference"`)
    - `search_visa_options` (specifically short-term / business visa & invitation requirements)
    - `search_medical_and_entry_rules`

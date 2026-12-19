@@ -22,14 +22,14 @@ export default defineTool({
     const res = await runExaSearch({
       query,
       objective: `Find authentic local dining spots, dietary options, coworking cafes, gyms, and practical cultural etiquette in ${input.destination}.`,
-      numResults: 5,
+      numResults: 3,
     });
 
     return {
       destination: input.destination,
       dietaryNeeds: input.dietaryNeeds ?? null,
       sources: res.sources,
-      groundingSummary: res.groundingSummary,
+      
       cached: res.cached,
     };
   },

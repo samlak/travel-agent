@@ -1,18 +1,19 @@
 import crypto from "node:crypto";
 import { getCachedSearch, setCachedSearch } from "../../lib/db/queries";
+import { rateLimited } from "./rate-limit";
 
 export type SearchSource = {
   title: string;
   url: string;
   snippet: string;
   publishedDate?: string;
-  provider: "exa" | "gemini_search" | "fx_api";
+  provider: "exa" | "fx_api";
 };
 
 export type LiveSearchResult = {
   query: string;
   sources: SearchSource[];
-  groundingSummary?: string;
+  error?: string;
   cached: boolean;
 };
 
@@ -25,6 +26,13 @@ function makeCacheKey(prefix: string, payload: unknown): string {
   return `${prefix}:${hash}`;
 }
 
+/**
+ * Search the web via Exa. Gemini is not used here — it is only used by
+ * the agent model itself (agent/agent.ts) for reasoning and tool orchestration.
+ *
+ * Results are cached in SQLite for `ttlMs` (default 30 minutes) so repeated
+ * questions within a session cost zero outbound requests.
+ */
 export async function runExaSearch(params: {
   query: string;
   objective?: string;
@@ -46,14 +54,20 @@ export async function runExaSearch(params: {
   }
 
   const apiKey = process.env.EXA_API_KEY;
-  const sources: SearchSource[] = [];
-  let groundingSummary: string | undefined;
+  if (!apiKey) {
+    return {
+      query: params.query,
+      sources: [],
+      error: "EXA_API_KEY is not set. Add it to .env to enable live search.",
+      cached: false,
+    };
+  }
 
-  if (apiKey) {
-    try {
-      const Exa = (await import("exa-js")).default;
-      const exa = new Exa(apiKey);
-      const response = await exa.search(
+  try {
+    const Exa = (await import("exa-js")).default;
+    const exa = new Exa(apiKey);
+    const response = await rateLimited(() =>
+      exa.search(
         params.query,
         {
           numResults: params.numResults ?? 6,
@@ -71,98 +85,50 @@ export async function runExaSearch(params: {
           },
         },
         { timeout: 12_000 },
-      );
+      ),
+    );
 
-      for (const item of response.results ?? []) {
-        const record = item as {
-          title?: string | null;
-          url?: string;
-          publishedDate?: string;
-          highlights?: string[];
-          text?: string;
-        };
-        if (!record.url) continue;
-        const snippet =
-          record.highlights?.join(" ... ").trim() ||
-          record.text?.slice(0, 800).trim() ||
-          "";
-        sources.push({
-          title: record.title?.trim() || record.url,
-          url: record.url,
-          snippet,
-          publishedDate: record.publishedDate,
-          provider: "exa",
-        });
-      }
-    } catch (err) {
-      groundingSummary = `Exa search note: ${err instanceof Error ? err.message : "unavailable"}`;
-    }
-  }
-
-  if (
-    sources.length === 0 ||
-    process.env.ENABLE_GEMINI_SEARCH_GROUNDING === "true"
-  ) {
-    const geminiFallback = await tryGeminiSearchGrounding(params.query);
-    if (geminiFallback.summary) {
-      groundingSummary = geminiFallback.summary;
-    }
-    sources.push(...geminiFallback.sources);
-  }
-
-  const result: LiveSearchResult = {
-    query: params.query,
-    sources,
-    groundingSummary,
-    cached: false,
-  };
-
-  if (sources.length > 0 || groundingSummary) {
-    setCachedSearch(cacheKey, "exa", result, params.ttlMs ?? 1000 * 60 * 30);
-  }
-
-  return result;
-}
-
-async function tryGeminiSearchGrounding(query: string): Promise<{
-  summary?: string;
-  sources: SearchSource[];
-}> {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return { sources: [] };
-
-  try {
-    const { GoogleGenAI } = await import("@google/genai");
-    const ai = new GoogleGenAI({ apiKey });
-    const interaction = await ai.interactions.create({
-      model: "gemini-helium",
-      input: `Search the web and give concise, factual 2026 findings with prices/dates for: ${query}`,
-      tools: [{ type: "google_search" }],
-    });
-
-    const summary = interaction.output_text?.trim() || undefined;
     const sources: SearchSource[] = [];
-    const outputs = (
-      (interaction as unknown as { outputs?: unknown[] }).outputs ?? []
-    ) as Array<Record<string, unknown>>;
-    for (const out of outputs) {
-      if (out.type === "google_search_result" && Array.isArray(out.result)) {
-        for (const r of out.result as Array<Record<string, unknown>>) {
-          if (typeof r.url === "string") {
-            sources.push({
-              title:
-                typeof r.title === "string" && r.title ? r.title : r.url,
-              url: r.url,
-              snippet: typeof r.snippet === "string" ? r.snippet : "",
-              provider: "gemini_search",
-            });
-          }
-        }
-      }
+    for (const item of response.results ?? []) {
+      const record = item as {
+        title?: string | null;
+        url?: string;
+        publishedDate?: string;
+        highlights?: string[];
+        text?: string;
+      };
+      if (!record.url) continue;
+      const snippet =
+        record.highlights?.join(" ... ").trim() ||
+        record.text?.slice(0, 800).trim() ||
+        "";
+      sources.push({
+        title: record.title?.trim() || record.url,
+        url: record.url,
+        snippet,
+        publishedDate: record.publishedDate,
+        provider: "exa",
+      });
     }
-    return { summary, sources };
-  } catch {
-    return { sources: [] };
+
+    const result: LiveSearchResult = {
+      query: params.query,
+      sources,
+      cached: false,
+    };
+
+    if (sources.length > 0) {
+      setCachedSearch(cacheKey, "exa", result, params.ttlMs ?? 1000 * 60 * 30);
+    }
+
+    return result;
+  } catch (err) {
+    return {
+      query: params.query,
+      sources: [],
+      error: `Exa search failed: ${err instanceof Error ? err.message : "unavailable"}`,
+      cached: false,
+    };
   }
 }
 
@@ -223,9 +189,9 @@ export async function fetchExchangeRate(params: {
   }
 
   const endpoint = `https://open.er-api.com/v6/latest/${encodeURIComponent(from)}`;
-  const response = await fetch(endpoint, {
-    signal: AbortSignal.timeout(8000),
-  });
+  const response = await rateLimited(() =>
+    fetch(endpoint, { signal: AbortSignal.timeout(8000) }),
+  );
   if (!response.ok) {
     throw new Error(`FX API returned ${response.status} for ${from}`);
   }
@@ -241,8 +207,7 @@ export async function fetchExchangeRate(params: {
     throw new Error(`Currency rate not found for ${from} -> ${to}`);
   }
 
-  const updatedAtUtc =
-    data.time_last_update_utc ?? new Date().toISOString();
+  const updatedAtUtc = data.time_last_update_utc ?? new Date().toISOString();
   setCachedSearch(
     cacheKey,
     "fx",

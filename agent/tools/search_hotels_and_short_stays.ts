@@ -41,7 +41,7 @@ export default defineTool({
     const res = await runExaSearch({
       query,
       objective: `Find real ${tier} hotels and short-stay options in ${input.destination} ${area}with nightly/weekly rates, pros/cons, and transit access.`,
-      numResults: 6,
+      numResults: 3,
     });
 
     return {
@@ -50,7 +50,7 @@ export default defineTool({
       budgetTier: input.budgetTier,
       stayStyle: input.stayStyle,
       sources: res.sources,
-      groundingSummary: res.groundingSummary,
+      
       cached: res.cached,
     };
   },

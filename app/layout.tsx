@@ -18,7 +18,7 @@ const fontMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Kiro Travel — Step-by-Step Cross-Border Travel & Relocation Agent",
   description:
-    "Adaptive travel, visa, housing, FX, and relocation planner powered by Eve, Gemini Helium, Exa live search, and local SQLite.",
+    "Adaptive travel, visa, housing, FX, and relocation planner powered by Eve, Gemini 2.5 Flash, Exa live search, and local SQLite.",
 };
 
 export default function RootLayout({

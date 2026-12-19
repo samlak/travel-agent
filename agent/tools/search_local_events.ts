@@ -33,7 +33,7 @@ export default defineTool({
     const res = await runExaSearch({
       query,
       objective: `Find real scheduled events, conferences, concerts, and seasonal festivals happening in ${input.destination} during ${input.dateWindow}.`,
-      numResults: 6,
+      numResults: 3,
     });
 
     return {
@@ -41,7 +41,7 @@ export default defineTool({
       dateWindow: input.dateWindow,
       interests: input.interests ?? [],
       sources: res.sources,
-      groundingSummary: res.groundingSummary,
+      
       cached: res.cached,
     };
   },

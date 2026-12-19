@@ -33,7 +33,7 @@ export default defineTool({
     const search = await runExaSearch({
       query: `${input.destination} cost of living 2026 groceries dining metro transit mobile plan utilities monthly budget`,
       objective: `Gather current 2026 everyday prices for groceries, casual and mid-range dining, public transport, utilities, and mobile plans in ${input.destination}.`,
-      numResults: 4,
+      numResults: 3,
     });
 
     let fxRate = 1;
@@ -57,7 +57,7 @@ export default defineTool({
       lifestyleTier: input.lifestyleTier,
       housingCostLocal: input.housingCostLocal ?? null,
       sources: search.sources,
-      groundingSummary: search.groundingSummary,
+      
       cached: search.cached,
     };
   },

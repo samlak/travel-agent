@@ -26,14 +26,14 @@ export default defineTool({
     const res = await runExaSearch({
       query,
       objective: `Verify airport transfer options, transit smartcards/fares, popular ride-hailing apps, and local transport tips in ${input.destination}.`,
-      numResults: 5,
+      numResults: 3,
     });
 
     return {
       destination: input.destination,
       focusArea: input.focusArea ?? null,
       sources: res.sources,
-      groundingSummary: res.groundingSummary,
+      
       cached: res.cached,
     };
   },

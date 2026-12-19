@@ -1,5 +1,7 @@
 # Conversation Handoff: Kiro Travel
 
+> Historical planning document. Current behavior is documented in `README.md` and `docs/` (architecture.md, agent.md, api.md). The shipped agent model is `gemini-4-hydrogen`, not `gemini-helium` as stated below, and outbound provider calls are throttled to 10 requests/second by default.
+
 This file captures the full requirements and decisions from the initial planning conversation so work can continue seamlessly in `/Users/samlak/Projects/aws/kiro-hackathon/travel-agent`.
 
 ## Project Overview

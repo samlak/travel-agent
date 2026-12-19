@@ -672,7 +672,9 @@ export function ConversationView({
 
           {agent.error ? (
             <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-[13px] text-destructive">
-              {agent.error.message || "Something went wrong during the agent turn."}
+              {/quota|billing|limit/i.test(agent.error.message)
+                ? "Your Google AI quota has been exceeded. Check your plan at aistudio.google.com/billing, or add an EXA_API_KEY to avoid Gemini search calls."
+                : agent.error.message || "Something went wrong during the agent turn."}
             </div>
           ) : null}
 

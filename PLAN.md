@@ -1,5 +1,7 @@
 # Kiro Travel: Architecture & Implementation Plan
 
+> Historical planning document. Current behavior is documented in `README.md` and `docs/` (architecture.md, agent.md, api.md). The shipped agent model is `gemini-4-hydrogen`, not `gemini-helium` as stated below, and outbound provider calls are throttled to 10 requests/second by default.
+
 Target Workspace: `/Users/samlak/Projects/aws/kiro-hackathon/travel-agent`
 Existing Starter Detected: Next.js 16.5.1, React 19.3.1, Tailwind CSS v4, shadcn (`@base-ui/react`, `lucide-react`), `next-themes`, and `GEMINI_API_KEY` in `.env`.
 

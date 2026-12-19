@@ -26,7 +26,7 @@ export default defineTool({
     const res = await runExaSearch({
       query,
       objective: `Verify required vaccinations (such as yellow fever from transit/origin), residency medical screening tests, mandatory health insurance, and entry arrival forms for ${input.destination}.`,
-      numResults: 5,
+      numResults: 3,
     });
 
     return {
@@ -35,7 +35,7 @@ export default defineTool({
       passportCountry: input.passportCountry,
       stayType: input.stayType,
       sources: res.sources,
-      groundingSummary: res.groundingSummary,
+      
       cached: res.cached,
     };
   },

@@ -42,7 +42,7 @@ export default defineTool({
     const res = await runExaSearch({
       query,
       objective: `Find current monthly and annual rental price ranges, sample apartment listings, payment cheque/deposit norms, and neighborhood comparisons in ${input.destination}.`,
-      numResults: 7,
+      numResults: 3,
     });
 
     return {
@@ -53,7 +53,7 @@ export default defineTool({
       maxMonthlyBudgetLocal: input.maxMonthlyBudgetLocal ?? null,
       localCurrency: input.localCurrency,
       sources: res.sources,
-      groundingSummary: res.groundingSummary,
+      
       cached: res.cached,
     };
   },

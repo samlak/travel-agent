@@ -26,7 +26,7 @@ export default defineTool({
     const res = await runExaSearch({
       query,
       objective: `Discover high-signal neighborhoods, landmarks, outdoor activities, and solo/group-friendly experiences in ${input.destination}.`,
-      numResults: 6,
+      numResults: 3,
     });
 
     return {
@@ -34,7 +34,7 @@ export default defineTool({
       vibe: input.vibe ?? null,
       partyType: input.partyType,
       sources: res.sources,
-      groundingSummary: res.groundingSummary,
+      
       cached: res.cached,
     };
   },

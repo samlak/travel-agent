@@ -34,7 +34,7 @@ export default defineTool({
     const res = await runExaSearch({
       query,
       objective: `Find official residency permit pathways, income thresholds, visa sponsorship fees, renewal cycles, and dependent rules in ${input.destination}.`,
-      numResults: 6,
+      numResults: 3,
     });
 
     return {
@@ -43,7 +43,7 @@ export default defineTool({
       sponsorshipPath: input.sponsorshipPath ?? "all major paths",
       includeDependents: input.includeDependents,
       sources: res.sources,
-      groundingSummary: res.groundingSummary,
+      
       cached: res.cached,
     };
   },
