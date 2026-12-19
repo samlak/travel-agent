@@ -286,6 +286,45 @@ export function ConversationView({
       }
     },
     onFinish: async () => {
+      // Auto-rename the trip title after the first agent turn completes.
+      // We derive a clean title from the first user message if the current
+      // title still looks like the raw prompt (longer than 60 chars or ends in …).
+      const currentTitle = trip.title ?? "";
+      const needsRename =
+        currentTitle.length > 60 ||
+        currentTitle.endsWith("...") ||
+        currentTitle.endsWith("…");
+      if (needsRename) {
+        const firstUserMsg = agent.messages.find((m) => m.role === "user");
+        const rawText = firstUserMsg
+          ? firstUserMsg.parts
+              .filter(
+                (p): p is Extract<typeof p, { type: "text" }> =>
+                  p.type === "text",
+              )
+              .map((p) => p.text)
+              .join(" ")
+              .trim()
+          : "";
+        if (rawText.length > 0) {
+          // Build a concise title: take up to 8 words, strip trailing punctuation
+          const words = rawText.replace(/\s+/g, " ").split(" ").slice(0, 8);
+          const compact = words.join(" ").replace(/[.,!?:;]+$/, "");
+          const smartTitle =
+            compact.length < rawText.length
+              ? `${compact}…`
+              : compact;
+          try {
+            await fetch(`/api/trips/${encodeURIComponent(trip.id)}`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ title: smartTitle }),
+            });
+          } catch {
+            // Ignore rename failures — cosmetic only
+          }
+        }
+      }
       await onTripUpdated();
     },
   });
@@ -675,6 +714,22 @@ export function ConversationView({
               {/quota|billing|limit/i.test(agent.error.message)
                 ? "Your Google AI quota has been exceeded. Check your plan at aistudio.google.com/billing, or add an EXA_API_KEY to avoid Gemini search calls."
                 : agent.error.message || "Something went wrong during the agent turn."}
+            </div>
+          ) : null}
+
+          {/* Thinking bubble — shows immediately when agent is busy but hasn't streamed text yet */}
+          {isBusy && !agent.messages.some((m) => m.role === "assistant" && m.metadata?.status === "streaming") ? (
+            <div className="flex items-start gap-3">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EAF1FB] dark:bg-accent">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#14335A] dark:text-accent-foreground" />
+              </div>
+              <div className="rounded-2xl rounded-tl-sm bg-secondary/60 px-4 py-3">
+                <div className="flex items-center gap-1.5">
+                  <span className="inline-block h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:0ms]" />
+                  <span className="inline-block h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:150ms]" />
+                  <span className="inline-block h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground [animation-delay:300ms]" />
+                </div>
+              </div>
             </div>
           ) : null}
 

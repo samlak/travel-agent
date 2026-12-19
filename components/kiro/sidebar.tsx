@@ -2,16 +2,9 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import {
-  Building2,
-  CalendarHeart,
-  ChevronDown,
-  ChevronRight,
-  Compass,
-  FileCheck2,
   MapPin,
   PanelLeftClose,
   PanelLeftOpen,
-  PlaneTakeoff,
   Plus,
   Search,
   Sparkles,
@@ -20,25 +13,10 @@ import {
 } from "lucide-react";
 import { BrandMark } from "./brand-mark";
 import {
-  CATEGORY_LABELS,
-  MODE_OPTIONS,
   formatRelativeTime,
   type SearchMatchItem,
   type SidebarTripItem,
-  type TripCategory,
 } from "./types";
-
-const CATEGORY_ICON: Record<TripCategory, React.ComponentType<{ className?: string }>> = {
-  visa_entry: FileCheck2,
-  housing_stays: Building2,
-  events_lifestyle: CalendarHeart,
-  relocation: PlaneTakeoff,
-  trip_plans: Compass,
-};
-
-function getModeLabel(modeId: string): string {
-  return MODE_OPTIONS.find((m) => m.id === modeId)?.label ?? "Full Plan";
-}
 
 export function KiroSidebar({
   trips,
@@ -62,14 +40,6 @@ export function KiroSidebar({
   const [searchResults, setSearchResults] = useState<SearchMatchItem[]>([]);
   const [searching, setSearching] = useState(false);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
-
-  const [openCategories, setOpenCategories] = useState<Record<TripCategory, boolean>>({
-    visa_entry: true,
-    housing_stays: true,
-    events_lifestyle: true,
-    relocation: true,
-    trip_plans: true,
-  });
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -170,7 +140,7 @@ export function KiroSidebar({
         </button>
       </div>
 
-      {/* Primary Actions: + New Trip & Search ⌘K */}
+      {/* Primary Actions */}
       <div className="space-y-1.5 px-3 pb-3">
         <button
           type="button"
@@ -225,16 +195,16 @@ export function KiroSidebar({
         )}
       </div>
 
-      {/* Body: Either Search Results List OR Categorized Trip History */}
+      {/* Trip History */}
       <div className="flex-1 overflow-y-auto px-2.5 pb-3">
         {searchOpen ? (
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between px-1.5 py-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-              <span>{searching ? "Searching..." : `Matches (${searchResults.length})`}</span>
+          <div className="space-y-1">
+            <div className="px-1.5 py-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+              {searching ? "Searching..." : `${searchResults.length} result${searchResults.length === 1 ? "" : "s"}`}
             </div>
             {searchResults.length === 0 && !searching ? (
               <p className="px-2 py-4 text-center text-[12.5px] text-muted-foreground">
-                No matching trips or saved artifacts yet.
+                No matching trips found.
               </p>
             ) : (
               searchResults.map((item) => {
@@ -247,7 +217,7 @@ export function KiroSidebar({
                     className={`w-full rounded-xl border px-2.5 py-2 text-left transition-colors ${
                       isActive
                         ? "border-[#14335A]/25 bg-sidebar-accent text-sidebar-accent-foreground"
-                        : "border-transparent bg-card/60 hover:border-border hover:bg-secondary/60"
+                        : "border-transparent hover:border-border hover:bg-secondary/60"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -258,22 +228,12 @@ export function KiroSidebar({
                         {formatRelativeTime(item.updatedAt)}
                       </span>
                     </div>
-                    <div className="mt-1 flex flex-wrap items-center gap-1">
-                      {item.destination ? (
-                        <span className="inline-flex items-center gap-0.5 rounded-md bg-muted px-1.5 py-0.5 text-[10.5px] font-medium text-foreground/80">
-                          <MapPin className="h-2.5 w-2.5" />
-                          {item.destination}
-                        </span>
-                      ) : null}
-                      <span className="rounded-md bg-[#14335A]/8 px-1.5 py-0.5 text-[10.5px] font-medium text-[#14335A] dark:bg-primary/15 dark:text-primary">
-                        {getModeLabel(item.mode)}
-                      </span>
-                      {item.matchedType !== "trip" ? (
-                        <span className="rounded-md border border-border px-1.5 py-0.5 text-[10px] text-muted-foreground">
-                          {item.matchedType}
-                        </span>
-                      ) : null}
-                    </div>
+                    {item.destination ? (
+                      <div className="mt-0.5 flex items-center gap-1 text-[11.5px] text-muted-foreground">
+                        <MapPin className="h-3 w-3" />
+                        {item.destination}
+                      </div>
+                    ) : null}
                     {item.snippet ? (
                       <p className="mt-1 line-clamp-2 text-[11.5px] leading-snug text-muted-foreground">
                         {item.snippet}
@@ -285,92 +245,62 @@ export function KiroSidebar({
             )}
           </div>
         ) : (
-          <div className="space-y-2.5">
-            {CATEGORY_LABELS.map(({ id, label }) => {
-              const Icon = CATEGORY_ICON[id];
-              const categoryTrips = trips.filter((t) => t.category === id);
-              const isOpen = openCategories[id];
-
-              return (
-                <div key={id}>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setOpenCategories((prev) => ({ ...prev, [id]: !prev[id] }))
-                    }
-                    className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[13px] font-medium text-foreground/85 transition-colors hover:bg-secondary/60"
+          <div className="space-y-0.5">
+            {trips.length === 0 ? (
+              <p className="px-2 py-6 text-center text-[12.5px] text-muted-foreground">
+                No trips yet. Start one above.
+              </p>
+            ) : (
+              trips.map((trip) => {
+                const isActive = trip.id === activeTripId;
+                return (
+                  <div
+                    key={trip.id}
+                    className={`group flex items-center justify-between rounded-lg transition-colors ${
+                      isActive
+                        ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                        : "text-foreground/80 hover:bg-secondary/60"
+                    }`}
                   >
-                    <span className="flex items-center gap-2">
-                      <Icon className="h-3.5 w-3.5 text-muted-foreground" />
-                      <span>{label}</span>
-                    </span>
-                    {isOpen ? (
-                      <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
-                    ) : (
-                      <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
-                    )}
-                  </button>
-
-                  {isOpen ? (
-                    <div className="mt-0.5 space-y-0.5 pl-4">
-                      {categoryTrips.length === 0 ? (
-                        <div className="px-3 py-1.5 text-[12.5px] text-muted-foreground/75">
-                          Nothing yet
+                    <button
+                      type="button"
+                      onClick={() => onSelectTrip(trip.id)}
+                      className="min-w-0 flex-1 px-2.5 py-2 text-left"
+                    >
+                      <div className="truncate text-[13px] font-medium leading-snug">
+                        {trip.title}
+                      </div>
+                      {trip.destination ? (
+                        <div className="mt-0.5 flex items-center gap-1 truncate text-[11px] text-muted-foreground">
+                          <MapPin className="h-2.5 w-2.5 shrink-0" />
+                          {trip.destination}
                         </div>
                       ) : (
-                        categoryTrips.map((trip) => {
-                          const isActive = trip.id === activeTripId;
-                          return (
-                            <div
-                              key={trip.id}
-                              className={`group flex items-center justify-between rounded-lg transition-colors ${
-                                isActive
-                                  ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                                  : "text-foreground/80 hover:bg-secondary/60"
-                              }`}
-                            >
-                              <button
-                                type="button"
-                                onClick={() => onSelectTrip(trip.id)}
-                                className="min-w-0 flex-1 px-2.5 py-1.5 text-left"
-                              >
-                                <div className="truncate text-[13px] font-medium">
-                                  {trip.title}
-                                </div>
-                                {trip.destination ? (
-                                  <div className="truncate text-[11px] text-muted-foreground">
-                                    {trip.destination}
-                                    {trip.artifactCount > 0
-                                      ? ` · ${trip.artifactCount} pack${trip.artifactCount === 1 ? "" : "s"}`
-                                      : ""}
-                                  </div>
-                                ) : null}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  onDeleteTrip(trip.id);
-                                }}
-                                title="Delete trip"
-                                className="mr-1.5 rounded p-1 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-background hover:text-destructive"
-                              >
-                                <Trash2 className="h-3 w-3" />
-                              </button>
-                            </div>
-                          );
-                        })
+                        <div className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                          {formatRelativeTime(trip.updatedAt)}
+                        </div>
                       )}
-                    </div>
-                  ) : null}
-                </div>
-              );
-            })}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onDeleteTrip(trip.id);
+                      }}
+                      title="Delete trip"
+                      className="mr-1.5 rounded p-1 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-background hover:text-destructive"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </button>
+                  </div>
+                );
+              })
+            )}
           </div>
         )}
       </div>
 
-      {/* Bottom Footer */}
+      {/* Footer */}
       <div className="border-t border-sidebar-border px-3.5 py-3">
         <div className="flex items-center gap-2.5">
           <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-[#14335A] dark:text-foreground">
@@ -381,7 +311,7 @@ export function KiroSidebar({
               Kiro Travel Agent
             </div>
             <div className="truncate text-[11px] text-muted-foreground">
-              Gemini Helium · Exa · SQLite
+              Gemini · Exa · SQLite
             </div>
           </div>
         </div>

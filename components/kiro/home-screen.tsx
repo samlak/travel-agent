@@ -3,19 +3,13 @@
 import React, { useRef, useState } from "react";
 import {
   ArrowUp,
-  Building2,
-  CalendarHeart,
-  Coins,
-  Compass,
   CornerDownRight,
-  FileCheck2,
   Paperclip,
-  PlaneTakeoff,
   Plus,
   X,
 } from "lucide-react";
 import { BrandMark } from "./brand-mark";
-import { MODE_OPTIONS, STARTER_PROMPTS, type TripMode } from "./types";
+import { STARTER_PROMPTS, type TripMode } from "./types";
 
 export type AttachmentPayload = {
   filename: string;
@@ -23,23 +17,10 @@ export type AttachmentPayload = {
   data: string;
 };
 
-const MODE_ICON: Record<TripMode, React.ComponentType<{ className?: string }>> = {
-  full_plan: Compass,
-  visa_permits: FileCheck2,
-  housing: Building2,
-  lifestyle_events: CalendarHeart,
-  cost_fx: Coins,
-  relocation: PlaneTakeoff,
-};
-
 export function HomeScreen({
-  selectedMode,
-  onSelectMode,
   onStartTrip,
   submitting,
 }: {
-  selectedMode: TripMode;
-  onSelectMode: (mode: TripMode) => void;
   onStartTrip: (params: {
     prompt: string;
     mode: TripMode;
@@ -50,9 +31,6 @@ export function HomeScreen({
   const [prompt, setPrompt] = useState("");
   const [attachments, setAttachments] = useState<AttachmentPayload[]>([]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-
-  const activeMode =
-    MODE_OPTIONS.find((m) => m.id === selectedMode) ?? MODE_OPTIONS[0];
 
   function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? []).slice(0, 3);
@@ -81,43 +59,26 @@ export function HomeScreen({
     if ((!trimmed && attachments.length === 0) || submitting) return;
     onStartTrip({
       prompt: trimmed || "Please analyze the attached travel document.",
-      mode: selectedMode,
+      mode: "full_plan",
       attachments,
     });
   }
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center px-4 py-10 sm:px-8">
-      <div className="w-full max-w-[680px]">
-        {/* Centered Brand Greeting */}
-        <div className="mb-6 flex items-center justify-center gap-3">
-          <BrandMark size="lg" />
-          <h1 className="text-[28px] font-bold tracking-tight text-[#14335A] sm:text-[32px] dark:text-foreground">
-            Where are we heading next?
-          </h1>
-        </div>
+    <div className="flex flex-1 flex-col overflow-y-auto px-4 pt-10 pb-6 sm:px-8">
+      <div className="mx-auto w-full max-w-[680px]">
 
-        {/* Mode Pills */}
-        <div className="mb-4 flex flex-wrap items-center justify-center gap-2">
-          {MODE_OPTIONS.map((mode) => {
-            const Icon = MODE_ICON[mode.id];
-            const isSelected = mode.id === selectedMode;
-            return (
-              <button
-                key={mode.id}
-                type="button"
-                onClick={() => onSelectMode(mode.id)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-all ${
-                  isSelected
-                    ? "border-[#14335A] bg-[#EAF1FB] text-[#14335A] shadow-2xs dark:border-primary dark:bg-accent dark:text-accent-foreground"
-                    : "border-border bg-card text-foreground/80 hover:border-foreground/25 hover:bg-secondary/50"
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                <span>{mode.label}</span>
-              </button>
-            );
-          })}
+        {/* Brand header — compact, sits close to top */}
+        <div className="mb-6 flex items-center gap-3">
+          <BrandMark size="sm" />
+          <div>
+            <h1 className="text-[22px] font-bold tracking-tight text-[#14335A] dark:text-foreground">
+              Where are we heading next?
+            </h1>
+            <p className="text-[13px] text-muted-foreground">
+              Ask anything — visa, housing, budget, itinerary, or a full plan.
+            </p>
+          </div>
         </div>
 
         {/* Composer Card */}
@@ -155,7 +116,7 @@ export function HomeScreen({
                 submitCurrent();
               }
             }}
-            placeholder={activeMode.placeholder}
+            placeholder="Ask about visas, hotels, budget, events, or a full trip plan..."
             className="w-full resize-none bg-transparent px-1.5 py-1 text-[15px] leading-relaxed text-foreground outline-none placeholder:text-muted-foreground"
           />
 
@@ -193,12 +154,12 @@ export function HomeScreen({
           </div>
         </div>
 
-        {/* Starter Prompt Chips */}
-        <div className="mt-6 px-1">
-          <p className="mb-2.5 text-[12.5px] font-semibold text-muted-foreground">
-            Start from one of these
+        {/* Starter Prompts */}
+        <div className="mt-5 px-0.5">
+          <p className="mb-3 text-[11.5px] font-semibold tracking-wide text-muted-foreground uppercase">
+            Try one of these
           </p>
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             {STARTER_PROMPTS.map((item, idx) => (
               <button
                 key={idx}
@@ -211,12 +172,12 @@ export function HomeScreen({
                     attachments: [],
                   })
                 }
-                className="flex w-full items-start gap-2.5 text-left text-[13.5px] leading-snug text-foreground/85 transition-colors hover:text-foreground disabled:opacity-50"
+                className="group flex w-full items-start gap-2.5 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-secondary/60 disabled:opacity-50"
               >
-                <CornerDownRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                <span>
+                <CornerDownRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover:text-[#1D54A6]" />
+                <span className="text-[13.5px] leading-snug text-foreground/80 group-hover:text-foreground">
                   {item.prefix}
-                  <span className="font-medium text-[#1D54A6] underline decoration-[#1D54A6]/45 decoration-dashed underline-offset-4 hover:decoration-solid dark:text-primary">
+                  <span className="font-semibold text-[#1D54A6] dark:text-primary">
                     {item.highlight}
                   </span>
                 </span>

@@ -69,24 +69,38 @@ export type StarterPrompt = {
 export const STARTER_PROMPTS: StarterPrompt[] = [
   {
     mode: "full_plan",
-    prefix: "A solo leisure trip to ",
-    highlight: "Dubai in December for events, food spots, and stays",
+    prefix: "Plan a 7-day solo trip to ",
+    highlight: "Dubai in December — visa, hotels, events & budget",
     prompt:
       "I want to plan a 7-day solo trip to Dubai in December. Walk me through visa options, hotels, local events, and budget.",
   },
   {
     mode: "relocation",
-    prefix: "Relocating to ",
-    highlight: "Dubai permanently — permits, medicals, monthly rent & move-in costs",
+    prefix: "Relocate from Lagos to ",
+    highlight: "Dubai — permits, medicals, monthly rent & move-in capital",
     prompt:
       "I want to relocate to Dubai from Lagos. Help me step-by-step with entry visas, residency permits, medical tests, monthly apartment rentals, and total move-in capital.",
   },
   {
     mode: "visa_permits",
-    prefix: "Attending ",
-    highlight: "GITEX in Dubai — business visa, DWTC hotels, and metro transit",
+    prefix: "Attend ",
+    highlight: "GITEX in Dubai — business visa, DWTC hotels & metro",
     prompt:
       "I am attending a tech conference in Dubai near DWTC for 5 days. Check business visa rules, nearby hotels, and airport transit.",
+  },
+  {
+    mode: "cost_fx",
+    prefix: "Compare monthly living costs in ",
+    highlight: "Lisbon vs Dubai — rent, food, transport & FX rates",
+    prompt:
+      "Compare the monthly cost of living in Lisbon and Dubai for a single professional. Include rent, food, transport, coworking, and current FX rates from USD.",
+  },
+  {
+    mode: "full_plan",
+    prefix: "Weekend escape to ",
+    highlight: "Istanbul — neighborhoods, food trails & local transport",
+    prompt:
+      "Plan a 3-day weekend trip to Istanbul. I want to explore the best neighborhoods, local food, historic sites, and practical transport tips.",
   },
 ];
 

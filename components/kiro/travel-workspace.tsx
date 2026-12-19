@@ -62,7 +62,6 @@ export function TravelWorkspace({
     attachments: AttachmentPayload[];
   } | null>(null);
 
-  const [selectedMode, setSelectedMode] = useState<TripMode>("full_plan");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [activeArtifactId, setActiveArtifactId] = useState<string | null>(null);
@@ -364,8 +363,6 @@ export function TravelWorkspace({
         <div className="flex min-h-0 flex-1">
           {!activeTrip ? (
             <HomeScreen
-              selectedMode={selectedMode}
-              onSelectMode={setSelectedMode}
               onStartTrip={handleStartTrip}
               submitting={creatingTrip}
             />
